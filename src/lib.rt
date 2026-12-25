@@ -1,0 +1,18 @@
+#![targets("x86_64-linux")]
+
+/// Approves a spend only when it fits both the remaining balance and the per-action cap.
+#[total]
+pub fn authorize_spend(remaining: u64, requested: u64, per_action_limit: u64) -> bool
+    ensures { result ≡ (leb requested remaining && leb requested per_action_limit) }
+{
+    requested <= remaining && requested <= per_action_limit
+}
+
+/// Returns the balance after a spend; callers must establish that the spend is affordable.
+#[total]
+pub fn remaining_after_spend(remaining: u64, requested: u64) -> u64
+    requires { requested ≤ remaining }
+    ensures { result ≡ remaining - requested }
+{
+    remaining - requested
+}
